@@ -45,6 +45,10 @@ test('normalizeSettings enforces defaults, clamps ranges, and keeps only 4 platf
       y: 120,
       width: 120,
       height: 80
+    },
+    windowPresets: {
+      wide: { width: 520, height: 310 },
+      slim: { width: 100, height: 50 }
     }
   });
 
@@ -58,6 +62,10 @@ test('normalizeSettings enforces defaults, clamps ranges, and keeps only 4 platf
   assert.equal(s.appearance.fontSize, 11);
   assert.equal(s.windowBounds.width, 160);
   assert.equal(s.windowBounds.height, 100);
+  assert.equal(s.windowPresets.wide.width, 520);
+  assert.equal(s.windowPresets.wide.height, 310);
+  assert.equal(s.windowPresets.slim.width, 160);
+  assert.equal(s.windowPresets.slim.height, 100);
   assert.deepEqual(Object.keys(s.channels).sort(), ['kick', 'twitch', 'x', 'youtube']);
   assert.equal(s.channels.youtube.input, '@UNSCODST');
 });

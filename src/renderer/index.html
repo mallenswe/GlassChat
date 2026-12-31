@@ -17,64 +17,10 @@
       </div>
 
       <div class="titlebar-actions">
-        <button id="btn-overlay-mode" class="icon-btn" type="button" title="Game overlay click-through mode" aria-label="Toggle game overlay click-through mode" aria-pressed="false">
+        <button id="btn-settings" class="icon-btn settings-btn" type="button" title="Settings" aria-label="Settings" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 10h.01"></path>
-            <path d="M15 10h.01"></path>
-            <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path>
-          </svg>
-        </button>
-
-        <button id="btn-pin" class="icon-btn" type="button" title="Pin window on top" aria-label="Pin window on top" aria-pressed="true">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 17v5"></path>
-            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-          </svg>
-        </button>
-
-        <button id="btn-sound" class="icon-btn" type="button" title="New message sound" aria-label="Toggle notification sound" aria-pressed="true">
-          <svg id="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-
-        <button id="btn-appearance" class="icon-btn" type="button" title="Appearance settings" aria-label="Appearance settings" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
-            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
-            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
-            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
-            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
-          </svg>
-        </button>
-
-        <button id="btn-connections" class="icon-btn" type="button" title="Connect accounts & channels" aria-label="Connect accounts and channels" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-          </svg>
-        </button>
-
-        <button id="btn-obs" class="icon-btn" type="button" title="OBS Browser Source & Dock URLs" aria-label="OBS overlay and dock links" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-        </button>
-
-        <button id="btn-updates" class="icon-btn update-btn" type="button" title="Check for updates" aria-label="Updates" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
           <span id="update-dot" class="update-dot hidden" aria-hidden="true"></span>
         </button>
@@ -94,130 +40,205 @@
       </div>
     </header>
 
-    <!-- Appearance Panel -->
-    <section id="panel-appearance" class="overlay-panel hidden" aria-label="Appearance settings">
+    <!-- Unified Settings Panel -->
+    <section id="panel-settings" class="overlay-panel hidden" aria-label="Settings">
       <div class="panel-header">
-        <span>Appearance</span>
-        <button id="close-appearance" class="mini-close" type="button" aria-label="Close appearance">&times;</button>
+        <span>Settings</span>
+        <button id="close-settings" class="mini-close" type="button" aria-label="Close settings">&times;</button>
       </div>
-      <div class="panel-body">
-        <label class="control-row">
-          <span>Background</span>
-          <input id="input-bg-color" type="color" value="#12141a" />
-        </label>
 
-        <label class="control-row">
-          <span>Opacity <strong id="label-bg-alpha">85%</strong></span>
-          <input id="input-bg-alpha" type="range" min="0" max="100" step="1" value="85" />
-        </label>
+      <div class="panel-body settings-body">
+        <!-- Quick Toggles -->
+        <div class="settings-toggles">
+          <label class="toggle-row">
+            <span class="toggle-label">
+              <span>Game Overlay</span>
+              <small>Click-through over games</small>
+            </span>
+            <span class="switch">
+              <input id="input-overlay-enabled" type="checkbox" />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
 
-        <label class="control-row">
-          <span>Show border</span>
-          <input id="input-border-enabled" type="checkbox" checked />
-        </label>
+          <label class="toggle-row">
+            <span class="toggle-label">
+              <span>Pin Window</span>
+              <small>Keep always on top</small>
+            </span>
+            <span class="switch">
+              <input id="input-pin-enabled" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
 
-        <label class="control-row">
-          <span>Border color</span>
-          <input id="input-border-color" type="color" value="#3a4152" />
-        </label>
+          <label class="toggle-row">
+            <span class="toggle-label">
+              <span>Message Sound</span>
+              <small>Beep on new messages</small>
+            </span>
+            <span class="switch">
+              <input id="input-sound-enabled" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+        </div>
 
-        <label class="control-row">
-          <span>Border width <strong id="label-border-width">1px</strong></span>
-          <input id="input-border-width" type="range" min="0" max="8" step="1" value="1" />
-        </label>
-
-        <label class="control-row">
-          <span>Text size <strong id="label-font-size">14px</strong></span>
-          <input id="input-font-size" type="range" min="11" max="24" step="1" value="14" />
-        </label>
-
-        <div class="panel-divider"></div>
-
-        <label class="control-row">
-          <span>Game overlay (click-through)</span>
-          <input id="input-overlay-enabled" type="checkbox" />
-        </label>
-
-        <div class="control-stack">
-          <div class="control-row">
-            <span>Hover wake delay</span>
-            <div class="number-unit">
-              <input id="input-hover-delay-ms" class="num-input" type="number" min="0" max="15000" step="100" value="3000" aria-label="Hover wake delay in milliseconds" />
-              <span class="unit-label">ms</span>
+        <!-- Window Size Presets -->
+        <div class="preset-bar" aria-label="Window size presets">
+          <span class="preset-label">Window Size</span>
+          <div class="preset-groups">
+            <div class="preset-group">
+              <button id="btn-preset-wide" class="small-btn preset-apply" type="button" title="Switch to saved Wide size">Wide</button>
+              <button id="btn-save-preset-wide" class="small-btn preset-save" type="button" title="Save current window size as Wide">Save</button>
+            </div>
+            <div class="preset-group">
+              <button id="btn-preset-slim" class="small-btn preset-apply" type="button" title="Switch to saved Slim size">Slim</button>
+              <button id="btn-save-preset-slim" class="small-btn preset-save" type="button" title="Save current window size as Slim">Save</button>
             </div>
           </div>
-          <input id="input-hover-delay" class="full-range" type="range" min="0" max="10000" step="250" value="3000" aria-label="Hover wake delay slider" />
-          <p class="control-hint">Hides header &amp; reply box and passes clicks through to your game. Hover for the delay above to interact again.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Connections Panel -->
-    <section id="panel-connections" class="overlay-panel hidden" aria-label="Platform connections">
-      <div class="panel-header">
-        <span>Connections</span>
-        <button id="close-connections" class="mini-close" type="button" aria-label="Close connections">&times;</button>
-      </div>
-      <div id="connections-list" class="panel-body connections-list"></div>
-    </section>
-
-    <!-- OBS Overlay & Dock Panel -->
-    <section id="panel-obs" class="overlay-panel hidden" aria-label="OBS Overlay and Dock">
-      <div class="panel-header">
-        <span>OBS Overlay &amp; Dock</span>
-        <button id="close-obs" class="mini-close" type="button" aria-label="Close OBS panel">&times;</button>
-      </div>
-      <div class="panel-body">
-        <div class="obs-status-row">
-          <span id="obs-status-badge" class="obs-badge">Local server ready</span>
-          <button id="btn-obs-test" class="small-btn primary" type="button">Send Test</button>
         </div>
 
-        <div class="obs-field">
-          <label for="input-obs-overlay-url">Stream Chat Overlay (OBS Browser Source)</label>
-          <div class="connection-controls">
-            <input id="input-obs-overlay-url" class="connection-input" type="text" readonly />
-            <button id="btn-copy-obs-overlay" class="small-btn" type="button">Copy</button>
+        <!-- Collapsible: Connect Accounts -->
+        <div class="settings-section" data-section="connections">
+          <button id="toggle-section-connections" class="section-toggle" type="button" aria-expanded="false" aria-controls="section-body-connections">
+            <span class="section-title-group">
+              <svg class="section-arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 2 8 6 4 10"></polyline>
+              </svg>
+              <span>Connect Accounts</span>
+            </span>
+          </button>
+          <div id="section-body-connections" class="section-body hidden">
+            <div id="connections-list" class="connections-list"></div>
           </div>
-          <p class="control-hint">In OBS: Sources &rarr; + &rarr; Browser &rarr; paste URL (e.g. 400&times;600). Transparent background for your stream.</p>
         </div>
 
-        <div class="obs-field">
-          <label for="input-obs-dock-url">Interactive Chat Dock (OBS Custom Browser Dock)</label>
-          <div class="connection-controls">
-            <input id="input-obs-dock-url" class="connection-input" type="text" readonly />
-            <button id="btn-copy-obs-dock" class="small-btn" type="button">Copy</button>
+        <!-- Collapsible: OBS Browser -->
+        <div class="settings-section" data-section="obs">
+          <button id="toggle-section-obs" class="section-toggle" type="button" aria-expanded="false" aria-controls="section-body-obs">
+            <span class="section-title-group">
+              <svg class="section-arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 2 8 6 4 10"></polyline>
+              </svg>
+              <span>OBS Browser</span>
+            </span>
+          </button>
+          <div id="section-body-obs" class="section-body hidden">
+            <div class="obs-status-row">
+              <span id="obs-status-badge" class="obs-badge">Local server ready</span>
+              <button id="btn-obs-test" class="small-btn primary" type="button">Send Test</button>
+            </div>
+
+            <div class="obs-field">
+              <label for="input-obs-overlay-url">Stream Chat Overlay (OBS Browser Source)</label>
+              <div class="connection-controls">
+                <input id="input-obs-overlay-url" class="connection-input" type="text" readonly />
+                <button id="btn-copy-obs-overlay" class="small-btn" type="button">Copy</button>
+              </div>
+              <p class="control-hint">In OBS: Sources &rarr; + &rarr; Browser &rarr; paste URL (e.g. 400&times;600). Transparent background for your stream.</p>
+            </div>
+
+            <div class="obs-field">
+              <label for="input-obs-dock-url">Interactive Chat Dock (OBS Custom Browser Dock)</label>
+              <div class="connection-controls">
+                <input id="input-obs-dock-url" class="connection-input" type="text" readonly />
+                <button id="btn-copy-obs-dock" class="small-btn" type="button">Copy</button>
+              </div>
+              <p class="control-hint">In OBS: Docks &rarr; Custom Browser Docks &rarr; paste URL to read and reply inside OBS Studio.</p>
+            </div>
           </div>
-          <p class="control-hint">In OBS: Docks &rarr; Custom Browser Docks &rarr; paste URL to read and reply inside OBS Studio.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Updates Panel -->
-    <section id="panel-updates" class="overlay-panel hidden" aria-label="App updates">
-      <div class="panel-header">
-        <span>Updates</span>
-        <button id="close-updates" class="mini-close" type="button" aria-label="Close updates">&times;</button>
-      </div>
-      <div class="panel-body">
-        <div class="obs-status-row">
-          <span id="update-version-label" class="update-version">GlassChat</span>
-          <span id="update-state-badge" class="obs-badge">Up to date</span>
-        </div>
-        <p id="update-message" class="control-hint">Check GitHub for the latest release.</p>
-
-        <div id="update-progress-wrap" class="progress-wrap hidden">
-          <div id="update-progress-bar" class="progress-bar"></div>
         </div>
 
-        <label class="control-row">
-          <span>Auto-update from GitHub</span>
-          <input id="input-auto-update" type="checkbox" checked />
-        </label>
+        <!-- Collapsible: Appearance -->
+        <div class="settings-section" data-section="appearance">
+          <button id="toggle-section-appearance" class="section-toggle" type="button" aria-expanded="false" aria-controls="section-body-appearance">
+            <span class="section-title-group">
+              <svg class="section-arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 2 8 6 4 10"></polyline>
+              </svg>
+              <span>Appearance</span>
+            </span>
+          </button>
+          <div id="section-body-appearance" class="section-body hidden">
+            <label class="control-row">
+              <span>Background</span>
+              <input id="input-bg-color" type="color" value="#12141a" />
+            </label>
 
-        <div class="connection-controls">
-          <button id="btn-update-action" class="small-btn primary" type="button" style="flex: 1;">Check for Updates</button>
-          <button id="btn-open-releases" class="small-btn" type="button">GitHub</button>
+            <label class="control-row">
+              <span>Opacity <strong id="label-bg-alpha">85%</strong></span>
+              <input id="input-bg-alpha" type="range" min="0" max="100" step="1" value="85" />
+            </label>
+
+            <label class="control-row">
+              <span>Show border</span>
+              <input id="input-border-enabled" type="checkbox" checked />
+            </label>
+
+            <label class="control-row">
+              <span>Border color</span>
+              <input id="input-border-color" type="color" value="#3a4152" />
+            </label>
+
+            <label class="control-row">
+              <span>Border width <strong id="label-border-width">1px</strong></span>
+              <input id="input-border-width" type="range" min="0" max="8" step="1" value="1" />
+            </label>
+
+            <label class="control-row">
+              <span>Text size <strong id="label-font-size">14px</strong></span>
+              <input id="input-font-size" type="range" min="11" max="24" step="1" value="14" />
+            </label>
+
+            <div class="panel-divider"></div>
+
+            <div class="control-stack">
+              <div class="control-row">
+                <span>Hover wake delay</span>
+                <div class="number-unit">
+                  <input id="input-hover-delay-ms" class="num-input" type="number" min="0" max="15000" step="100" value="3000" aria-label="Hover wake delay in milliseconds" />
+                  <span class="unit-label">ms</span>
+                </div>
+              </div>
+              <input id="input-hover-delay" class="full-range" type="range" min="0" max="10000" step="250" value="3000" aria-label="Hover wake delay slider" />
+              <p class="control-hint">In Game Overlay mode, hover over the chat window for this duration to wake it up.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible: Updates -->
+        <div class="settings-section" data-section="updates">
+          <button id="toggle-section-updates" class="section-toggle" type="button" aria-expanded="false" aria-controls="section-body-updates">
+            <span class="section-title-group">
+              <svg class="section-arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 2 8 6 4 10"></polyline>
+              </svg>
+              <span>Updates</span>
+              <span id="section-update-dot" class="section-update-dot hidden" aria-hidden="true"></span>
+            </span>
+            <span id="update-state-badge" class="obs-badge">Up to date</span>
+          </button>
+          <div id="section-body-updates" class="section-body hidden">
+            <div class="obs-status-row">
+              <span id="update-version-label" class="update-version">GlassChat</span>
+            </div>
+            <p id="update-message" class="control-hint">Checks automatically on startup and every 30 minutes.</p>
+
+            <div id="update-progress-wrap" class="progress-wrap hidden">
+              <div id="update-progress-bar" class="progress-bar"></div>
+            </div>
+
+            <label class="control-row">
+              <span>Auto-download updates</span>
+              <input id="input-auto-update" type="checkbox" checked />
+            </label>
+
+            <div class="connection-controls">
+              <button id="btn-update-action" class="small-btn primary" type="button" style="flex: 1;">Check for Updates</button>
+              <button id="btn-open-releases" class="small-btn" type="button">GitHub</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -226,7 +247,7 @@
     <main id="chat-viewport" class="chat-viewport" aria-live="polite">
       <div id="chat-list" class="chat-list"></div>
       <div id="empty-state" class="empty-state">
-        Connect YouTube, Kick, X, or Twitch via the link icon above to start reading chat.
+        Connect YouTube, Kick, X, or Twitch via the gear icon above to start reading chat.
       </div>
     </main>
 

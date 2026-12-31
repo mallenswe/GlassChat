@@ -30,21 +30,24 @@
     titlebar: document.getElementById('titlebar'),
     appTitle: document.getElementById('app-title'),
     statusDots: document.getElementById('status-dots'),
-    btnOverlayMode: document.getElementById('btn-overlay-mode'),
-    btnPin: document.getElementById('btn-pin'),
-    btnSound: document.getElementById('btn-sound'),
-    iconSoundOn: document.getElementById('icon-sound-on'),
-    iconSoundOff: document.getElementById('icon-sound-off'),
-    btnAppearance: document.getElementById('btn-appearance'),
-    btnConnections: document.getElementById('btn-connections'),
-    btnObs: document.getElementById('btn-obs'),
-    btnUpdates: document.getElementById('btn-updates'),
+    btnSettings: document.getElementById('btn-settings'),
     updateDot: document.getElementById('update-dot'),
+    sectionUpdateDot: document.getElementById('section-update-dot'),
     btnMinimize: document.getElementById('btn-minimize'),
     btnClose: document.getElementById('btn-close'),
 
-    panelAppearance: document.getElementById('panel-appearance'),
-    closeAppearance: document.getElementById('close-appearance'),
+    panelSettings: document.getElementById('panel-settings'),
+    closeSettings: document.getElementById('close-settings'),
+
+    inputOverlayEnabled: document.getElementById('input-overlay-enabled'),
+    inputPinEnabled: document.getElementById('input-pin-enabled'),
+    inputSoundEnabled: document.getElementById('input-sound-enabled'),
+
+    btnPresetWide: document.getElementById('btn-preset-wide'),
+    btnSavePresetWide: document.getElementById('btn-save-preset-wide'),
+    btnPresetSlim: document.getElementById('btn-preset-slim'),
+    btnSavePresetSlim: document.getElementById('btn-save-preset-slim'),
+
     inputBgColor: document.getElementById('input-bg-color'),
     inputBgAlpha: document.getElementById('input-bg-alpha'),
     labelBgAlpha: document.getElementById('label-bg-alpha'),
@@ -54,16 +57,12 @@
     labelBorderWidth: document.getElementById('label-border-width'),
     inputFontSize: document.getElementById('input-font-size'),
     labelFontSize: document.getElementById('label-font-size'),
-    inputOverlayEnabled: document.getElementById('input-overlay-enabled'),
     inputHoverDelay: document.getElementById('input-hover-delay'),
     inputHoverDelayMs: document.getElementById('input-hover-delay-ms'),
 
-    panelConnections: document.getElementById('panel-connections'),
-    closeConnections: document.getElementById('close-connections'),
+    sectionBodyConnections: document.getElementById('section-body-connections'),
     connectionsList: document.getElementById('connections-list'),
 
-    panelObs: document.getElementById('panel-obs'),
-    closeObs: document.getElementById('close-obs'),
     obsStatusBadge: document.getElementById('obs-status-badge'),
     btnObsTest: document.getElementById('btn-obs-test'),
     inputObsOverlayUrl: document.getElementById('input-obs-overlay-url'),
@@ -71,8 +70,6 @@
     inputObsDockUrl: document.getElementById('input-obs-dock-url'),
     btnCopyObsDock: document.getElementById('btn-copy-obs-dock'),
 
-    panelUpdates: document.getElementById('panel-updates'),
-    closeUpdates: document.getElementById('close-updates'),
     updateVersionLabel: document.getElementById('update-version-label'),
     updateStateBadge: document.getElementById('update-state-badge'),
     updateMessage: document.getElementById('update-message'),
@@ -130,20 +127,21 @@
   }
 
   function applyPinUi(pinned) {
-    els.btnPin.classList.toggle('active', Boolean(pinned));
-    els.btnPin.setAttribute('aria-pressed', String(Boolean(pinned)));
-    els.btnPin.title = pinned ? 'Unpin window' : 'Pin window on top';
+    els.inputPinEnabled.checked = Boolean(pinned);
+  }
+
+  function applyWindowPresetsUi(presets) {
+    const wide = (presets && presets.wide) || { width: 460, height: 280 };
+    const slim = (presets && presets.slim) || { width: 250, height: 190 };
+    els.btnPresetWide.textContent = `Wide (${wide.width}×${wide.height})`;
+    els.btnPresetWide.title = `Resize window to saved Wide size (${wide.width}×${wide.height})`;
+    els.btnPresetSlim.textContent = `Slim (${slim.width}×${slim.height})`;
+    els.btnPresetSlim.title = `Resize window to saved Slim size (${slim.width}×${slim.height})`;
   }
 
   function applyOverlayUi(overlay, runtimeState) {
     const enabled = Boolean(overlay && overlay.enabled);
     const delayMs = overlay && Number.isFinite(Number(overlay.hoverDelayMs)) ? Number(overlay.hoverDelayMs) : 3000;
-
-    els.btnOverlayMode.classList.toggle('active', enabled);
-    els.btnOverlayMode.setAttribute('aria-pressed', String(enabled));
-    els.btnOverlayMode.title = enabled
-      ? `Game overlay active (hover ${delayMs}ms to wake) — click to disable`
-      : 'Enable game overlay click-through mode';
 
     els.inputOverlayEnabled.checked = enabled;
     els.inputHoverDelay.value = String(Math.min(10000, delayMs));
@@ -164,10 +162,7 @@
 
   function syncOverlayUiBusy() {
     const panelOpen =
-      !els.panelAppearance.classList.contains('hidden') ||
-      !els.panelConnections.classList.contains('hidden') ||
-      !els.panelObs.classList.contains('hidden') ||
-      !els.panelUpdates.classList.contains('hidden') ||
+      !els.panelSettings.classList.contains('hidden') ||
       !els.replyTargetMenu.classList.contains('hidden');
     const typingReply = document.activeElement === els.replyInput;
     window.sslApi.setOverlayUiBusy(panelOpen || typingReply);
@@ -197,7 +192,10 @@
 
     const hasNew = st.state === 'available' || st.state === 'downloading' || st.state === 'downloaded';
     els.updateDot.classList.toggle('hidden', !hasNew);
-    els.btnUpdates.title = hasNew ? (st.message || 'Update available') : 'Check for updates';
+    if (els.sectionUpdateDot) {
+      els.sectionUpdateDot.classList.toggle('hidden', !hasNew);
+    }
+    els.btnSettings.title = hasNew ? `Settings — ${st.message || 'Update available'}` : 'Settings';
 
     const badgeMap = {
       idle: 'Ready',
@@ -243,11 +241,7 @@
   }
 
   function applySoundUi(soundEnabled) {
-    els.btnSound.classList.toggle('active', Boolean(soundEnabled));
-    els.btnSound.setAttribute('aria-pressed', String(Boolean(soundEnabled)));
-    els.iconSoundOn.classList.toggle('hidden', !soundEnabled);
-    els.iconSoundOff.classList.toggle('hidden', Boolean(soundEnabled));
-    els.btnSound.title = soundEnabled ? 'Mute new message sound' : 'Unmute new message sound';
+    els.inputSoundEnabled.checked = Boolean(soundEnabled);
   }
 
   function renderReplyTarget(target) {
@@ -285,12 +279,15 @@
       const chip = document.createElement('span');
       chip.className = `status-chip ${st.state}`;
       chip.dataset.platform = p.id;
-      chip.title = `${p.label}: ${st.detail || st.state}`;
+      chip.title = `${p.label}: ${st.detail || st.state} (click to configure)`;
 
       const img = document.createElement('img');
       img.src = p.icon;
       img.alt = p.label;
       chip.appendChild(img);
+      chip.addEventListener('click', () => {
+        openSettingsPanel('connections');
+      });
       els.statusDots.appendChild(chip);
     }
   }
@@ -523,7 +520,7 @@
 
   function updateConnectionStatusesInPlace() {
     renderStatusDots();
-    if (!els.panelConnections.classList.contains('hidden')) {
+    if (!els.panelSettings.classList.contains('hidden') && !els.sectionBodyConnections.classList.contains('hidden')) {
       for (const p of PLATFORM_LIST) {
         const st = statuses[p.id] || { state: 'disconnected', detail: 'Disconnected' };
         const statusEl = els.connectionsList.querySelector(`[data-status-for="${p.id}"]`);
@@ -627,73 +624,123 @@
     }, 3000);
   }
 
-  function togglePanel(panelName) {
-    const showApp = panelName === 'appearance' && els.panelAppearance.classList.contains('hidden');
-    const showConn = panelName === 'connections' && els.panelConnections.classList.contains('hidden');
-    const showObs = panelName === 'obs' && els.panelObs.classList.contains('hidden');
-    const showUpd = panelName === 'updates' && els.panelUpdates.classList.contains('hidden');
+  function setSectionExpanded(sectionName, expanded) {
+    const section = document.querySelector(`.settings-section[data-section="${sectionName}"]`);
+    if (!section) return;
+    const toggleBtn = section.querySelector('.section-toggle');
+    const body = section.querySelector('.section-body');
+    const isOpen = Boolean(expanded);
 
-    els.panelAppearance.classList.toggle('hidden', !showApp);
-    els.panelConnections.classList.toggle('hidden', !showConn);
-    els.panelObs.classList.toggle('hidden', !showObs);
-    els.panelUpdates.classList.toggle('hidden', !showUpd);
+    section.classList.toggle('expanded', isOpen);
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    if (body) body.classList.toggle('hidden', !isOpen);
 
-    els.btnAppearance.classList.toggle('active', showApp);
-    els.btnAppearance.setAttribute('aria-expanded', String(showApp));
-    els.btnConnections.classList.toggle('active', showConn);
-    els.btnConnections.setAttribute('aria-expanded', String(showConn));
-    els.btnObs.classList.toggle('active', showObs);
-    els.btnObs.setAttribute('aria-expanded', String(showObs));
-    els.btnUpdates.classList.toggle('active', showUpd);
-    els.btnUpdates.setAttribute('aria-expanded', String(showUpd));
+    if (isOpen) {
+      if (sectionName === 'connections') {
+        renderConnectionsPanel();
+      } else if (sectionName === 'obs') {
+        window.sslApi.getObsInfo().then(applyObsInfo).catch(() => {});
+      } else if (sectionName === 'updates') {
+        window.sslApi.getUpdateStatus().then(applyUpdateUi).catch(() => {});
+      }
+    }
+  }
 
-    if (showConn) {
-      renderConnectionsPanel();
+  function openSettingsPanel(expandSection = null) {
+    els.panelSettings.classList.remove('hidden');
+    els.btnSettings.classList.add('active');
+    els.btnSettings.setAttribute('aria-expanded', 'true');
+    if (settings && settings.windowPresets) {
+      applyWindowPresetsUi(settings.windowPresets);
     }
-    if (showObs) {
-      window.sslApi.getObsInfo().then(applyObsInfo).catch(() => {});
+    if (expandSection) {
+      setSectionExpanded(expandSection, true);
     }
-    if (showUpd) {
-      window.sslApi.getUpdateStatus().then(applyUpdateUi).catch(() => {});
-    }
+    window.sslApi.getObsInfo().then(applyObsInfo).catch(() => {});
+    window.sslApi.getUpdateStatus().then(applyUpdateUi).catch(() => {});
     syncOverlayUiBusy();
   }
 
+  function closeSettingsPanel() {
+    els.panelSettings.classList.add('hidden');
+    els.btnSettings.classList.remove('active');
+    els.btnSettings.setAttribute('aria-expanded', 'false');
+    syncOverlayUiBusy();
+  }
+
+  function toggleSettingsPanel() {
+    if (els.panelSettings.classList.contains('hidden')) {
+      openSettingsPanel(null);
+    } else {
+      closeSettingsPanel();
+    }
+  }
+
   function wireEvents() {
-    els.btnOverlayMode.addEventListener('click', async () => {
-      const next = !(settings.overlay && settings.overlay.enabled);
-      settings = await window.sslApi.updateSettings({ overlay: { enabled: next } });
-      if (next) {
-        togglePanel(null);
-      }
-      const state = await window.sslApi.getOverlayState();
-      applyOverlayUi(settings.overlay, state);
+    els.btnSettings.addEventListener('click', () => toggleSettingsPanel());
+    els.closeSettings.addEventListener('click', () => closeSettingsPanel());
+
+    // Collapsible sections inside Settings (all collapsed by default)
+    document.querySelectorAll('.settings-section').forEach((section) => {
+      const name = section.dataset.section;
+      const toggleBtn = section.querySelector('.section-toggle');
+      if (!toggleBtn || !name) return;
+      toggleBtn.addEventListener('click', () => {
+        const nextOpen = !section.classList.contains('expanded');
+        setSectionExpanded(name, nextOpen);
+      });
     });
 
-    els.btnPin.addEventListener('click', async () => {
-      const next = !settings.pinned;
-      const res = await window.sslApi.setPinned(next);
+    els.inputPinEnabled.addEventListener('change', async () => {
+      const res = await window.sslApi.setPinned(els.inputPinEnabled.checked);
       settings.pinned = res.pinned;
       applyPinUi(settings.pinned);
     });
 
-    els.btnSound.addEventListener('click', async () => {
-      const next = !settings.soundEnabled;
-      settings = await window.sslApi.updateSettings({ soundEnabled: next });
+    els.inputSoundEnabled.addEventListener('change', async () => {
+      settings = await window.sslApi.updateSettings({ soundEnabled: els.inputSoundEnabled.checked });
       applySoundUi(settings.soundEnabled);
     });
 
-    els.btnAppearance.addEventListener('click', () => togglePanel('appearance'));
-    els.closeAppearance.addEventListener('click', () => togglePanel(null));
+    const flashSaved = (btn) => {
+      const prev = btn.textContent;
+      btn.textContent = 'Saved!';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    };
 
-    els.btnConnections.addEventListener('click', () => togglePanel('connections'));
-    els.closeConnections.addEventListener('click', () => togglePanel(null));
+    els.btnPresetWide.addEventListener('click', async () => {
+      const res = await window.sslApi.applyWindowPreset('wide');
+      if (res && res.settings) {
+        settings = res.settings;
+        applyWindowPresetsUi(settings.windowPresets);
+      }
+    });
 
-    els.btnObs.addEventListener('click', () => togglePanel('obs'));
-    els.closeObs.addEventListener('click', () => togglePanel(null));
+    els.btnSavePresetWide.addEventListener('click', async () => {
+      const res = await window.sslApi.saveWindowPreset('wide');
+      if (res && res.settings) {
+        settings = res.settings;
+        applyWindowPresetsUi(settings.windowPresets);
+        flashSaved(els.btnSavePresetWide);
+      }
+    });
 
-    els.btnUpdates.addEventListener('click', () => togglePanel('updates'));
-    els.closeUpdates.addEventListener('click', () => togglePanel(null));
+    els.btnPresetSlim.addEventListener('click', async () => {
+      const res = await window.sslApi.applyWindowPreset('slim');
+      if (res && res.settings) {
+        settings = res.settings;
+        applyWindowPresetsUi(settings.windowPresets);
+      }
+    });
+
+    els.btnSavePresetSlim.addEventListener('click', async () => {
+      const res = await window.sslApi.saveWindowPreset('slim');
+      if (res && res.settings) {
+        settings = res.settings;
+        applyWindowPresetsUi(settings.windowPresets);
+        flashSaved(els.btnSavePresetSlim);
+      }
+    });
 
     els.inputAutoUpdate.addEventListener('change', async () => {
       const next = await window.sslApi.setAutoUpdate(els.inputAutoUpdate.checked);
@@ -909,6 +956,7 @@
 
     applyAppearance(settings.appearance);
     applyPinUi(settings.pinned);
+    applyWindowPresetsUi(settings.windowPresets);
     applyOverlayUi(settings.overlay, overlayState);
     applyObsInfo(obsInfo);
     applyUpdateUi(updInfo);
@@ -936,7 +984,7 @@
 
     window.sslApi.onYouTubeAuthStatus((nextYtAuth) => {
       youtubeAuthStatus = nextYtAuth || { signedIn: false, channelTitle: '' };
-      if (!els.panelConnections.classList.contains('hidden')) {
+      if (!els.panelSettings.classList.contains('hidden') && !els.sectionBodyConnections.classList.contains('hidden')) {
         renderConnectionsPanel();
       }
     });

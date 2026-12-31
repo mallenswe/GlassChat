@@ -19,7 +19,8 @@ test.describe('Live Channel Connectivity Check (Kick & YouTube)', () => {
       args: [APP_ROOT],
       env: {
         ...process.env,
-        SSL_USER_DATA_DIR: userDataDir
+        SSL_USER_DATA_DIR: userDataDir,
+        SSL_DISABLE_AUTO_UPDATE_CHECK: '1'
       },
       recordVideo: {
         dir: VIDEO_DIR,
@@ -30,8 +31,10 @@ test.describe('Live Channel Connectivity Check (Kick & YouTube)', () => {
     const page = await electronApp.firstWindow();
     try {
       await page.waitForSelector('#app-shell');
-      await page.click('#btn-connections');
-      await expect(page.locator('#panel-connections')).toBeVisible();
+      await page.click('#btn-settings');
+      await expect(page.locator('#panel-settings')).toBeVisible();
+      await page.click('#toggle-section-connections');
+      await expect(page.locator('#section-body-connections')).toBeVisible();
 
       await page.fill('#channel-input-kick', 'https://kick.com/unscodst');
       await page.click('#channel-toggle-kick');

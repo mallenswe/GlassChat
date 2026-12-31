@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('sslApi', {
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
 
   setPinned: (pinned) => ipcRenderer.invoke('window:setPinned', Boolean(pinned)),
+  applyWindowPreset: (slot) => ipcRenderer.invoke('window:applyPreset', slot),
+  saveWindowPreset: (slot) => ipcRenderer.invoke('window:savePreset', slot),
   minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
   closeWindow: () => ipcRenderer.invoke('window:close'),
   beginTitleDrag: () => ipcRenderer.send('window:beginTitleDrag'),

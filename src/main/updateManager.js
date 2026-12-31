@@ -24,12 +24,31 @@ function compareVersions(a, b) {
   return 0;
 }
 
+const DEFAULT_CHECK_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+
 class UpdateManager {
-  constructor({ currentVersion, isPackaged, resourcesPath = '', autoUpdate = true, fetchImpl = null, onStatusChange = null }) {
+  constructor({
+    currentVersion,
+    isPackaged,
+    resourcesPath = '',
+    autoUpdate = true,
+    checkOnStart = true,
+    checkIntervalMs = DEFAULT_CHECK_INTERVAL_MS,
+    startupDelayMs = 1500,
+    fetchImpl = null,
+    onStatusChange = null
+  }) {
     this.currentVersion = currentVersion || '0.0.0';
     this.isPackaged = Boolean(isPackaged);
     this.resourcesPath = resourcesPath;
     this.autoUpdate = Boolean(autoUpdate);
+    this.checkOnStart = Boolean(checkOnStart);
+    this.checkIntervalMs = Number.isFinite(Number(checkIntervalMs)) && Number(checkIntervalMs) > 0
+      ? Number(checkIntervalMs)
+      : DEFAULT_CHECK_INTERVAL_MS;
+    this.startupDelayMs = Number.isFinite(Number(startupDelayMs)) && Number(startupDelayMs) >= 0
+      ? Number(startupDelayMs)
+      : 1500;
     this.fetchImpl = fetchImpl || global.fetch.bind(global);
     this.onStatusChange = onStatusChange || (() => {});
 
@@ -148,7 +167,6 @@ class UpdateManager {
       this.autoUpdater.autoInstallOnAppQuit = this.autoUpdate;
     }
     this.setStatus({ autoUpdate: this.autoUpdate });
-    this.scheduleAutoChecks();
     return this.getStatus();
   }
 
@@ -161,15 +179,16 @@ class UpdateManager {
       clearInterval(this.periodicTimer);
       this.periodicTimer = null;
     }
-    if (!this.autoUpdate || !this.isPackaged) return;
+    if (!this.checkOnStart) return;
 
     this.startupTimer = setTimeout(() => {
+      this.startupTimer = null;
       this.checkForUpdates().catch(() => {});
-    }, 8000);
+    }, this.startupDelayMs);
 
     this.periodicTimer = setInterval(() => {
       this.checkForUpdates().catch(() => {});
-    }, 4 * 60 * 60 * 1000);
+    }, this.checkIntervalMs);
   }
 
   async checkForUpdates() {
@@ -260,6 +279,7 @@ module.exports = {
   UpdateManager,
   parseSemver,
   compareVersions,
+  DEFAULT_CHECK_INTERVAL_MS,
   RELEASES_PAGE_URL,
   RELEASES_API_URL
 };

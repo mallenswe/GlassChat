@@ -40,6 +40,9 @@ function normalizeSettings(raw) {
   const rawUpdates = input.updates && typeof input.updates === 'object' ? input.updates : {};
   const rawYtOAuth = input.youtubeOAuth && typeof input.youtubeOAuth === 'object' ? input.youtubeOAuth : {};
   const rawBounds = input.windowBounds && typeof input.windowBounds === 'object' ? input.windowBounds : {};
+  const rawPresets = input.windowPresets && typeof input.windowPresets === 'object' ? input.windowPresets : {};
+  const rawWide = rawPresets.wide && typeof rawPresets.wide === 'object' ? rawPresets.wide : {};
+  const rawSlim = rawPresets.slim && typeof rawPresets.slim === 'object' ? rawPresets.slim : {};
   const rawChannels = input.channels && typeof input.channels === 'object' ? input.channels : {};
 
   const validTargets = new Set(['all', ...PLATFORM_ORDER]);
@@ -92,6 +95,16 @@ function normalizeSettings(raw) {
       width: Math.round(clamp(rawBounds.width, 160, 2400, DEFAULT_SETTINGS.windowBounds.width)),
       height: Math.round(clamp(rawBounds.height, 100, 2400, DEFAULT_SETTINGS.windowBounds.height))
     },
+    windowPresets: {
+      wide: {
+        width: Math.round(clamp(rawWide.width, 160, 2400, DEFAULT_SETTINGS.windowPresets.wide.width)),
+        height: Math.round(clamp(rawWide.height, 100, 2400, DEFAULT_SETTINGS.windowPresets.wide.height))
+      },
+      slim: {
+        width: Math.round(clamp(rawSlim.width, 160, 2400, DEFAULT_SETTINGS.windowPresets.slim.width)),
+        height: Math.round(clamp(rawSlim.height, 100, 2400, DEFAULT_SETTINGS.windowPresets.slim.height))
+      }
+    },
     channels
   };
 }
@@ -125,6 +138,20 @@ function mergeSettings(current, patch) {
     windowBounds: {
       ...base.windowBounds,
       ...(p.windowBounds && typeof p.windowBounds === 'object' ? p.windowBounds : {})
+    },
+    windowPresets: {
+      wide: {
+        ...base.windowPresets.wide,
+        ...(p.windowPresets && p.windowPresets.wide && typeof p.windowPresets.wide === 'object'
+          ? p.windowPresets.wide
+          : {})
+      },
+      slim: {
+        ...base.windowPresets.slim,
+        ...(p.windowPresets && p.windowPresets.slim && typeof p.windowPresets.slim === 'object'
+          ? p.windowPresets.slim
+          : {})
+      }
     },
     channels: { ...base.channels }
   };

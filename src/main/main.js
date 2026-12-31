@@ -30,6 +30,7 @@ let lastIgnoreMouseEvents = null;
 let simulatedCursorInside = null; // Used by automated tests for deterministic hover verification
 let boundsSaveTimer = null;
 let titleDragState = null;
+let pinGuardTimer = null;
 
 function migrateLegacySettingsIfNeeded(targetSettingsPath) {
   try {
@@ -58,12 +59,32 @@ function isBoundsVisible(bounds) {
   });
 }
 
+function stopPinGuard() {
+  if (pinGuardTimer) {
+    clearInterval(pinGuardTimer);
+    pinGuardTimer = null;
+  }
+}
+
 function applyPinnedState(win, pinned) {
+  stopPinGuard();
   if (!win || win.isDestroyed()) return;
   if (pinned) {
-    win.setAlwaysOnTop(true, 'screen-saver');
+    win.setAlwaysOnTop(true, 'screen-saver', 1);
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    // Re-assert always-on-top periodically so borderless fullscreen games never demote GlassChat
+    pinGuardTimer = setInterval(() => {
+      if (!win || win.isDestroyed()) {
+        stopPinGuard();
+        return;
+      }
+      if (win.isVisible() && !win.isMinimized()) {
+        win.setAlwaysOnTop(true, 'screen-saver', 1);
+      }
+    }, 2000);
   } else {
-    win.setAlwaysOnTop(false);
+    win.setVisibleOnAllWorkspaces(false);
+    win.setAlwaysOnTop(false, 'normal');
   }
 }
 
@@ -129,10 +150,13 @@ function createMainWindow() {
     minHeight: 100,
     frame: false,
     transparent: true,
+    thickFrame: false,
+    backgroundMaterial: 'none',
     backgroundColor: '#00000000',
     hasShadow: false,
     roundedCorners: false,
     resizable: true,
+    alwaysOnTop: Boolean(settings.pinned),
     autoHideMenuBar: true,
     icon: path.join(__dirname, '..', '..', 'assets', 'icons', 'app-icon.png'),
     webPreferences: {
@@ -164,10 +188,25 @@ function createMainWindow() {
     }, 250);
   };
 
+  mainWindow.on('ready-to-show', () => {
+    const current = settingsStore.get();
+    applyPinnedState(mainWindow, current.pinned);
+  });
+  mainWindow.on('show', () => {
+    const current = settingsStore.get();
+    applyPinnedState(mainWindow, current.pinned);
+  });
+  mainWindow.on('blur', () => {
+    const current = settingsStore.get();
+    if (current.pinned && mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()) {
+      mainWindow.setAlwaysOnTop(true, 'screen-saver', 1);
+    }
+  });
   mainWindow.on('move', scheduleBoundsSave);
   mainWindow.on('resize', scheduleBoundsSave);
   mainWindow.on('closed', () => {
     stopOverlayPolling();
+    stopPinGuard();
     mainWindow = null;
     if (sourceManager) sourceManager.destroyAll();
     if (youtubeOAuth) youtubeOAuth.cancelPendingAuth();
@@ -177,11 +216,12 @@ function createMainWindow() {
   });
 
   mainWindow.webContents.once('did-finish-load', () => {
+    const current = settingsStore.get();
+    applyPinnedState(mainWindow, current.pinned);
     if (overlayController) {
       applyOverlayState(overlayController.getState(0), true);
       syncOverlayPolling();
     }
-    const current = settingsStore.get();
     sourceManager.syncChannels(current.channels).catch(() => {});
   });
 
@@ -194,6 +234,11 @@ global.__sslOverlayTestHooks = {
   getIgnoreMouseEvents: () => Boolean(lastIgnoreMouseEvents),
   getObsInfo: () => (obsServer ? obsServer.getInfo() : null),
   getUpdateStatus: () => (updateManager ? updateManager.getStatus() : null),
+  emitUpdateStatusForTest: (patch) => {
+    if (updateManager) {
+      updateManager.setStatus(patch || {});
+    }
+  },
   setSimulatedCursorInside: (val) => {
     simulatedCursorInside = typeof val === 'boolean' ? val : null;
   },
@@ -239,6 +284,42 @@ function registerIpc() {
     const updated = settingsStore.update({ pinned: Boolean(pinned) });
     applyPinnedState(mainWindow, updated.pinned);
     return { pinned: updated.pinned, isAlwaysOnTop: mainWindow ? mainWindow.isAlwaysOnTop() : false };
+  });
+
+  ipcMain.handle('window:applyPreset', (_event, slot) => {
+    const key = slot === 'wide' ? 'wide' : 'slim';
+    const current = settingsStore.get();
+    const preset = current.windowPresets && current.windowPresets[key];
+    if (!preset || !mainWindow || mainWindow.isDestroyed()) {
+      return { ok: false, settings: current };
+    }
+    const b = mainWindow.getBounds();
+    const nextBounds = {
+      x: b.x,
+      y: b.y,
+      width: preset.width,
+      height: preset.height
+    };
+    mainWindow.setBounds(nextBounds);
+    const actual = mainWindow.getBounds();
+    const updated = settingsStore.update({
+      windowBounds: { x: actual.x, y: actual.y, width: actual.width, height: actual.height }
+    });
+    return { ok: true, slot: key, bounds: actual, settings: updated };
+  });
+
+  ipcMain.handle('window:savePreset', (_event, slot) => {
+    const key = slot === 'wide' ? 'wide' : 'slim';
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return { ok: false, settings: settingsStore.get() };
+    }
+    const b = mainWindow.getBounds();
+    const updated = settingsStore.update({
+      windowPresets: {
+        [key]: { width: b.width, height: b.height }
+      }
+    });
+    return { ok: true, slot: key, preset: updated.windowPresets[key], settings: updated };
   });
 
   ipcMain.handle('window:minimize', () => {
@@ -437,6 +518,7 @@ app.whenReady().then(async () => {
     isPackaged: app.isPackaged,
     resourcesPath: process.resourcesPath || '',
     autoUpdate: loaded.updates.autoUpdate,
+    checkOnStart: process.env.SSL_DISABLE_AUTO_UPDATE_CHECK !== '1',
     onStatusChange: (status) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('updates:status', status);
@@ -493,6 +575,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   stopOverlayPolling();
+  stopPinGuard();
   if (sourceManager) sourceManager.destroyAll();
   if (youtubeOAuth) youtubeOAuth.cancelPendingAuth();
   if (updateManager) updateManager.destroy();
@@ -502,6 +585,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   stopOverlayPolling();
+  stopPinGuard();
   if (boundsSaveTimer) clearTimeout(boundsSaveTimer);
   if (sourceManager) sourceManager.destroyAll();
   if (youtubeOAuth) youtubeOAuth.cancelPendingAuth();

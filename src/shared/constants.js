@@ -65,6 +65,10 @@ const DEFAULT_SETTINGS = Object.freeze({
     width: 400,
     height: 620
   }),
+  windowPresets: Object.freeze({
+    wide: Object.freeze({ width: 460, height: 280 }),
+    slim: Object.freeze({ width: 250, height: 190 })
+  }),
   channels: Object.freeze({
     youtube: Object.freeze({ enabled: false, input: '' }),
     kick: Object.freeze({ enabled: false, input: '' }),

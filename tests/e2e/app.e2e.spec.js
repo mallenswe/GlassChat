@@ -18,7 +18,8 @@ async function launchApp(userDataDir, videoNamePrefix) {
     args: [APP_ROOT],
     env: {
       ...process.env,
-      SSL_USER_DATA_DIR: userDataDir
+      SSL_USER_DATA_DIR: userDataDir,
+      SSL_DISABLE_AUTO_UPDATE_CHECK: '1'
     },
     recordVideo: {
       dir: VIDEO_DIR,
@@ -39,7 +40,7 @@ async function launchApp(userDataDir, videoNamePrefix) {
   return { electronApp, page, videoNamePrefix };
 }
 
-test.describe('Social Stream Lite - Electron E2E Suite', () => {
+test.describe('GlassChat - Electron E2E Suite', () => {
   let mockServer;
   let userDataDir;
 
@@ -79,26 +80,68 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
 
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01-initial-floating-window.png') });
 
-      // 2. Verify Pin / Unpin toggle controls Electron's native always-on-top
-      await page.click('#btn-pin');
-      await expect(page.locator('#btn-pin')).toHaveAttribute('aria-pressed', 'false');
+      // 1b. Verify minimal header ONLY shows GlassChat + 4 platform status icons + Gear Settings + Min + Close
+      await expect(page.locator('.status-chip')).toHaveCount(4);
+      await expect(page.locator('#titlebar .icon-btn')).toHaveCount(3);
+      await expect(page.locator('#btn-settings')).toBeVisible();
+      await expect(page.locator('#update-dot')).toHaveClass(/hidden/);
+
+      // 1c. Open Settings via Gear icon and verify collapsible sections are collapsed by default
+      await page.click('#btn-settings');
+      await expect(page.locator('#panel-settings')).toBeVisible();
+      for (const sec of ['connections', 'obs', 'appearance', 'updates']) {
+        await expect(page.locator(`#toggle-section-${sec}`)).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator(`#section-body-${sec}`)).toHaveClass(/hidden/);
+      }
+
+      // 2. Verify Pin Window toggle controls Electron's native always-on-top
+      await expect(page.locator('#input-pin-enabled')).toBeChecked();
+      await page.locator('#input-pin-enabled').evaluate((el) => el.click());
+      await expect(page.locator('#input-pin-enabled')).not.toBeChecked();
       const unpinnedState = await electronApp.evaluate(({ BrowserWindow }) => {
         const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
         return win.isAlwaysOnTop();
       });
       expect(unpinnedState).toBe(false);
 
-      await page.click('#btn-pin');
-      await expect(page.locator('#btn-pin')).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('#input-pin-enabled').evaluate((el) => el.click());
+      await expect(page.locator('#input-pin-enabled')).toBeChecked();
       const repinnedState = await electronApp.evaluate(({ BrowserWindow }) => {
         const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
         return win.isAlwaysOnTop();
       });
       expect(repinnedState).toBe(true);
 
-      // 3. Open Connections panel and verify ONLY YouTube, Kick, X, Twitch exist
-      await page.click('#btn-connections');
-      await expect(page.locator('#panel-connections')).toBeVisible();
+      // 2b. Verify Window Size Presets (Slim & Wide + Save current size)
+      await page.click('#btn-preset-slim');
+      const slimBounds = await electronApp.evaluate(({ BrowserWindow }) => {
+        const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
+        return win.getBounds();
+      });
+      expect(slimBounds.width).toBeLessThanOrEqual(260);
+      expect(slimBounds.height).toBeLessThanOrEqual(200);
+      // Platform icons MUST remain visible in slim mode!
+      await expect(page.locator('.status-chip[data-platform="youtube"]')).toBeVisible();
+      await expect(page.locator('.status-chip[data-platform="kick"]')).toBeVisible();
+
+      await page.click('#btn-preset-wide');
+      const wideBounds = await electronApp.evaluate(({ BrowserWindow }) => {
+        const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
+        return win.getBounds();
+      });
+      expect(wideBounds.width).toBeGreaterThanOrEqual(440);
+
+      // Restore comfortable E2E test height (400x620)
+      await electronApp.evaluate(({ BrowserWindow }) => {
+        const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
+        const b = win.getBounds();
+        win.setBounds({ x: b.x, y: b.y, width: 400, height: 620 });
+      });
+
+      // 3. Expand Connect Accounts section and verify ONLY YouTube, Kick, X, Twitch exist
+      await page.click('#toggle-section-connections');
+      await expect(page.locator('#toggle-section-connections')).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#section-body-connections')).toBeVisible();
       const platforms = await page.locator('.connection-card').evaluateAll((els) =>
         els.map((e) => e.getAttribute('data-platform'))
       );
@@ -118,7 +161,8 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       }
 
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '02-connections-panel.png') });
-      await page.click('#close-connections');
+      await page.click('#toggle-section-connections');
+      await page.click('#close-settings');
 
       // Ensure pre-existing YouTube history was NOT emitted
       await expect(page.locator('.chat-row')).toHaveCount(0);
@@ -167,9 +211,12 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       const soundCountEnabled = await page.evaluate(() => window.__sslSoundPlayCount);
       expect(soundCountEnabled).toBe(4);
 
-      // Mute notification sound and verify new message does NOT play sound
-      await page.click('#btn-sound');
-      await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'false');
+      // Mute notification sound via Settings toggle and verify new message does NOT play sound
+      await page.click('#btn-settings');
+      await expect(page.locator('#panel-settings')).toBeVisible();
+      await page.locator('#input-sound-enabled').evaluate((el) => el.click());
+      await expect(page.locator('#input-sound-enabled')).not.toBeChecked();
+      await page.click('#close-settings');
       mockServer.pushMessage('kick', { id: 'kick-2', username: 'QuietViewer', text: 'Muted sound check' });
       await expect(page.locator('.chat-row')).toHaveCount(5, { timeout: 10000 });
       const soundCountMuted = await page.evaluate(() => window.__sslSoundPlayCount);
@@ -183,8 +230,10 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       await expect(page.locator('.chat-row')).toHaveCount(5);
 
       // Re-enable sound
-      await page.click('#btn-sound');
-      await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'true');
+      await page.click('#btn-settings');
+      await page.locator('#input-sound-enabled').evaluate((el) => el.click());
+      await expect(page.locator('#input-sound-enabled')).toBeChecked();
+      await page.click('#close-settings');
 
       // 5. Verify clicking a message does NOT highlight it green
       const targetRow = page.locator('.chat-row').first();
@@ -194,9 +243,10 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
 
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '03-consolidated-4-platform-chat.png') });
 
-      // 6. Verify Appearance panel: background color, alpha slider, border color/width/toggle
-      await page.click('#btn-appearance');
-      await expect(page.locator('#panel-appearance')).toBeVisible();
+      // 6. Verify Appearance collapsible section: background color, alpha slider, border color/width/toggle
+      await page.click('#btn-settings');
+      await page.click('#toggle-section-appearance');
+      await expect(page.locator('#section-body-appearance')).toBeVisible();
 
       await page.locator('#input-bg-color').fill('#1a2b3c');
       await page.locator('#input-bg-color').dispatchEvent('input');
@@ -233,11 +283,12 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
 
       // Re-enable border and configure Game Overlay (click-through) + hover wake delay
       await page.check('#input-border-enabled');
-      await page.check('#input-overlay-enabled');
       await page.fill('#input-hover-delay-ms', '2500');
       await page.locator('#input-hover-delay-ms').dispatchEvent('change');
-      await expect(page.locator('#btn-overlay-mode')).toHaveAttribute('aria-pressed', 'true');
-      await page.click('#close-appearance');
+      await page.locator('#input-overlay-enabled').evaluate((el) => el.click());
+      await expect(page.locator('#input-overlay-enabled')).toBeChecked();
+      await page.click('#toggle-section-appearance');
+      await page.click('#close-settings');
 
       // 6b. Verify Game Overlay click-through mode hides header & reply bar and wakes after hover delay
       await electronApp.evaluate(() => {
@@ -324,9 +375,11 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       expect(resizeCheck.width).toBeLessThanOrEqual(190);
       expect(resizeCheck.height).toBeLessThanOrEqual(130);
 
-      // 6c. Verify OBS Overlay & Dock panel and live local OBS endpoints
-      await page.click('#btn-obs');
-      await expect(page.locator('#panel-obs')).toBeVisible();
+      // 6c. Verify OBS Browser collapsible section and live local OBS endpoints
+      await page.click('#btn-settings');
+      await expect(page.locator('#panel-settings')).toBeVisible();
+      await page.click('#toggle-section-obs');
+      await expect(page.locator('#section-body-obs')).toBeVisible();
       const obsOverlayUrl = await page.locator('#input-obs-overlay-url').inputValue();
       const obsDockUrl = await page.locator('#input-obs-dock-url').inputValue();
       expect(obsOverlayUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/obs$/);
@@ -343,24 +396,37 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       expect(dockHtml).toContain('GlassChat OBS Dock');
 
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '04b-obs-overlay-dock-panel.png') });
-      await page.click('#close-obs');
+      await page.click('#toggle-section-obs');
 
-      // 6d. Verify Updates panel & Auto-update toggle
-      await page.click('#btn-updates');
-      await expect(page.locator('#panel-updates')).toBeVisible();
+      // 6d. Verify Updates collapsible section, blue dot on Gear icon, & Auto-update toggle
+      await electronApp.evaluate(() => {
+        global.__sslOverlayTestHooks.emitUpdateStatusForTest({
+          state: 'available',
+          latestVersion: '9.9.9',
+          message: 'Update v9.9.9 is available on GitHub'
+        });
+      });
+      await expect(page.locator('#update-dot')).not.toHaveClass(/hidden/);
+      await expect(page.locator('#section-update-dot')).not.toHaveClass(/hidden/);
+      const dotColor = await page.locator('#update-dot').evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(dotColor).toBe('rgb(59, 130, 246)');
+
+      await page.click('#toggle-section-updates');
+      await expect(page.locator('#section-body-updates')).toBeVisible();
       await expect(page.locator('#update-version-label')).toContainText('GlassChat v');
       await expect(page.locator('#input-auto-update')).toBeChecked();
       await page.uncheck('#input-auto-update');
       await expect(page.locator('#input-auto-update')).not.toBeChecked();
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, '04c-updates-panel.png') });
-      await page.click('#close-updates');
+      await page.click('#toggle-section-updates');
 
       // 6e. Verify YouTube Sign In uses Google OAuth setup drawer (never an insecure embedded window)
-      await page.click('#btn-connections');
+      await page.click('#toggle-section-connections');
       await expect(page.locator('#channel-login-youtube')).toHaveText('Google OAuth');
       await page.click('#channel-login-youtube');
       await expect(page.locator('#yt-oauth-setup-box')).toBeVisible();
-      await page.click('#close-connections');
+      await page.click('#toggle-section-connections');
+      await page.click('#close-settings');
 
       // Keep cursor inside so window stays interactive for reply tests
       await electronApp.evaluate(() => {
@@ -451,8 +517,8 @@ test.describe('Social Stream Lite - Electron E2E Suite', () => {
       expect(persistedShell.borderVar).toBe('3px');
       expect(persistedShell.borderWidthPx).toBeGreaterThanOrEqual(2);
       expect(persistedShell.borderColor).toBe('rgb(255, 85, 0)');
-      await expect(relaunched.page.locator('#btn-pin')).toHaveAttribute('aria-pressed', 'true');
-      await expect(relaunched.page.locator('#btn-overlay-mode')).toHaveAttribute('aria-pressed', 'true');
+      await expect(relaunched.page.locator('#input-pin-enabled')).toBeChecked();
+      await expect(relaunched.page.locator('#input-overlay-enabled')).toBeChecked();
       const persistedSettings = await relaunched.page.evaluate(() => window.sslApi.getSettings());
       expect(persistedSettings.overlay.enabled).toBe(true);
       expect(persistedSettings.overlay.hoverDelayMs).toBe(2500);
